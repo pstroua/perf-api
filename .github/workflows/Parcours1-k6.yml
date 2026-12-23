@@ -1,0 +1,31 @@
+name: Tests k6
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # ajoute un bouton "Run workflow" pour lancer à la main
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Lancer le test
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_EXPORT: reports/rapport.html
+        run: |
+          mkdir -p reports
+          k6 run Parcours1/generated/k6-script-charge.js
+
+      - name: Garder le rapport
+        if: always() # même si le test échoue
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-k6
+          path: reports/

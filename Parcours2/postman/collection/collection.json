@@ -1,0 +1,217 @@
+{
+  "info": {
+    "_postman_id": "2860be98-d9a8-46b0-8367-18b50f519836",
+    "name": "Parcours 2 – Ouvrir un compte",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48704536",
+    "_collection_link": "https://go.postman.co/collection/48704536-2860be98-d9a8-46b0-8367-18b50f519836?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "register",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let r= Math.floor(Math.random() * 9999 + 2)",
+              "pm.collectionVariables.set(\"email\", r+\"roua@exemple.com\")",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let res = pm.response.json()",
+              "",
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Token existe et le stocker\", function () {",
+              "    pm.expect(res).to.have.property(\"token\");",
+              "    pm.collectionVariables.set(\"token\", res.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Alice Martin\",\r\n  \"email\": \"{{email}}\",\r\n  \"password\": \"Password123!\",\r\n  \"password_confirmation\": \"Password123!\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}api/register",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get me",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let res = pm.response.json()",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Le mail est le meme de celui envoyé\", function () {",
+              "    pm.expect(res.user.email).to.eql(pm.collectionVariables.get(\"email\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}api/me",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get compte",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"le solde égale 1000\", function () {",
+              "    pm.expect(pm.response.json().solde).to.eql(1000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}api/compte",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "compte"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get environnement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Verifier que il ya au moins un virement entrant\", function () {",
+              "    pm.expect(pm.response.json().data.length).to.be.at.least(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}api/virements?sens=entrant",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "virements"
+          ],
+          "query": [
+            {
+              "key": "sens",
+              "value": "entrant"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
