@@ -1,0 +1,162 @@
+{
+  "info": {
+    "_postman_id": "b36fb50c-7182-480d-8f09-01d3f007cc4e",
+    "name": "Parcours 1 – Se connecter et consulter son solde",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48704536",
+    "_collection_link": "https://go.postman.co/collection/48704536-b36fb50c-7182-480d-8f09-01d3f007cc4e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let res = pm.response.json()",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Token existe\", function () {",
+              "    pm.expect(res).to.have.property(\"token\")",
+              "    pm.collectionVariables.set(\"token\",res.token)",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"alice@banque.test\",\r\n  \"password\": \"Password123!\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}api/login",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get compte",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let res = pm.response.json()",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Le nummero existe\", function () {",
+              "    pm.expect(res).to.have.property(\"numero\")",
+              "});",
+              "",
+              "pm.test(\"Le solde est positive \", function () {",
+              "    pm.expect(res).to.have.property(\"solde\")",
+              "    pm.expect(res.solde).to.be.at.least(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}api/compte",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "compte"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get environnement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let response = pm.response.json();",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Liste Data existe\", function () {",
+              "    pm.expect(response.data).to.not.be.null;",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}api/virements",
+          "host": [
+            "{{url}}api"
+          ],
+          "path": [
+            "virements"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
